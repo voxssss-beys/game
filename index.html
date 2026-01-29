@@ -2,20 +2,17 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Voxssss</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-select=no">
+    <title>Voxssss - Kaçan Balık</title>
     <link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-capable" content="yes">
     <style>
-        /* CSS: Oyunun Görünümü */
         body {
             margin: 0;
             padding: 0;
-            background: linear-gradient(to bottom, #2980b9, #2c3e50); /* Okyanus renkleri */
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            overflow: hidden; /* Kaydırma çubuklarını gizle */
-            user-select: none; /* Metin seçimini engelle */
+            background: linear-gradient(to bottom, #2980b9, #2c3e50);
+            font-family: 'Segoe UI', sans-serif;
+            overflow: hidden;
             touch-action: manipulation;
         }
 
@@ -26,69 +23,51 @@
             text-align: center;
             color: white;
             z-index: 10;
-            pointer-events: none; /* Tıklamalar arkaya geçsin */
-        }
-
-        h1 {
-            margin: 0;
-            font-size: 3rem;
-            text-transform: uppercase;
-            letter-spacing: 5px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
         }
 
         #score-board {
             font-size: 1.5rem;
-            margin-top: 10px;
             background: rgba(0, 0, 0, 0.3);
-            display: inline-block;
             padding: 5px 20px;
             border-radius: 20px;
         }
 
         #fish {
-            font-size: 4rem; /* Balık boyutu */
+            font-size: 4rem;
             position: absolute;
             cursor: pointer;
-            transition: all 0.3s ease-out; /* Hareket animasyonu */
+            transition: all 0.2s ease-in-out; /* Hareket yumuşatma */
             filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
+            z-index: 5;
         }
 
-        #fish:active {
-            transform: scale(0.9);
-        }
-
-        /* Başlangıç Ekranı */
         #start-screen {
             position: absolute;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0,0,0,0.7);
+            background: rgba(0,0,0,0.8);
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             color: white;
             z-index: 20;
+            text-align: center;
         }
 
         button {
-            padding: 15px 30px;
+            padding: 15px 40px;
             font-size: 1.2rem;
             background-color: #e67e22;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 50px;
             cursor: pointer;
             margin-top: 20px;
-            transition: transform 0.2s;
-        }
-
-        button:hover {
-            transform: scale(1.05);
-            background-color: #d35400;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.4);
         }
     </style>
 </head>
@@ -96,51 +75,77 @@
 
     <div id="header">
         <h1>Voxssss</h1>
-        <div id="score-board">Puan: <span id="score">0</span></div>
+        <div id="score-board">Puan: <span id="score">0</span> | Seviye: <span id="level">1</span></div>
     </div>
 
     <div id="fish" onclick="catchFish()">🐟</div>
 
     <div id="start-screen">
-        <h1>Voxssss'a Hoş Geldin</h1>
-        <p>Balığı yakalamak için üzerine tıkla!</p>
-        <button onclick="startGame()">Oyunu Başlat</button>
+        <h1>Balık Kaçıyor!</h1>
+        <p>Sen tıklamadan yer değiştirebilir.<br>Hızlı olmalısın!</p>
+        <button onclick="startGame()">OYUNU BAŞLAT</button>
     </div>
 
     <script>
-        // JavaScript: Oyunun Mantığı
         let score = 0;
+        let level = 1;
         let gameActive = false;
+        let moveInterval; // Balığın otomatik kaçış süresini tutar
+        let currentSpeed = 2000; // Başlangıç hızı (2 saniye)
+
         const fish = document.getElementById('fish');
         const scoreEl = document.getElementById('score');
+        const levelEl = document.getElementById('level');
         const startScreen = document.getElementById('start-screen');
 
-        // Oyunu Başlatma Fonksiyonu
         function startGame() {
             score = 0;
+            level = 1;
+            currentSpeed = 2000;
             scoreEl.innerText = score;
+            levelEl.innerText = level;
             gameActive = true;
             startScreen.style.display = 'none';
-            moveFish(); // Balığı ilk konumuna gönder
+            
+            moveFish();
+            startMovement(); // Otomatik kaçışı başlat
         }
 
-        // Balığı Yakalama Fonksiyonu
+        // Balığın kendi kendine hareket etmesini sağlayan döngü
+        function startMovement() {
+            if (moveInterval) clearInterval(moveInterval);
+            moveInterval = setInterval(() => {
+                if (gameActive) moveFish();
+            }, currentSpeed);
+        }
+
         function catchFish() {
             if (!gameActive) return;
 
             score++;
             scoreEl.innerText = score;
-            
-            // Tıklayınca ses efekti (Opsiyonel basit "pop" efekti eklenebilir)
-            // Balığı yeni yere taşı
+
+            // Her 100 puanda bir seviye atla ve hızı %20 artır
+            if (score % 100 === 0) {
+                level++;
+                levelEl.innerText = level;
+                currentSpeed = currentSpeed * 0.8; // Süreyi kısalt (hızlandır)
+                startMovement(); // Yeni hızla döngüyü güncelle
+                
+                // Balığı küçülterek zorluğu arttır
+                let currentSize = parseFloat(window.getComputedStyle(fish).fontSize);
+                if (currentSize > 25) { // Çok fazla küçülüp kaybolmasın
+                    fish.style.fontSize = (currentSize - 5) + "px";
+                }
+            }
+
             moveFish();
-            changeFishSize(); // Biraz zorlaştıralım
+            startMovement(); // Manuel tıklandığında süreyi sıfırla ki hemen ardından kaçmasın
         }
 
-        // Balığı Rastgele Konuma Taşıma
         function moveFish() {
-            const maxX = window.innerWidth - 100; // Ekran genişliği - balık payı
-            const maxY = window.innerHeight - 100; // Ekran yüksekliği - balık payı
+            const maxX = window.innerWidth - 80;
+            const maxY = window.innerHeight - 80;
 
             const randomX = Math.floor(Math.random() * maxX);
             const randomY = Math.floor(Math.random() * maxY);
@@ -148,22 +153,10 @@
             fish.style.left = randomX + 'px';
             fish.style.top = randomY + 'px';
             
-            // Balığın yönünü değiştirmek için rastgele çevirme (ayna efekti)
-            if (Math.random() > 0.5) {
-                fish.style.transform = "scaleX(-1)";
-            } else {
-                fish.style.transform = "scaleX(1)";
-            }
+            // Rastgele yön (sola veya sağa bakma)
+            fish.style.transform = Math.random() > 0.5 ? "scaleX(-1)" : "scaleX(1)";
         }
 
-        // Zorluk: Puan arttıkça balık boyutu biraz küçülebilir
-        function changeFishSize() {
-            if (score % 5 === 0) { // Her 5 puanda bir renk/boyut değişimi
-               // İleride buraya ekstra özellikler eklenebilir
-            }
-        }
-
-        // Ekran boyutu değişirse balığı ekranda tut
         window.addEventListener('resize', moveFish);
     </script>
 </body>
