@@ -1,0 +1,19 @@
+{
+  "name": "Voxssss Fish Catcher",
+  "short_name": "Voxssss",
+  "description": "Hızlı olan kazansın! Kaçan balığı yakala.",
+  "start_url": "index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2980b9",
+  "theme_color": "#2980b9",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2663/2663067.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
